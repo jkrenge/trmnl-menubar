@@ -45,7 +45,7 @@ Click the icon in the menu bar and paste your device API key. You find it in TRM
 | `make install` | Build and copy to `/Applications` |
 | `make appstore` | Build a signed Mac App Store package |
 
-Everything is in [TRMNL.swift](TRMNL.swift). There is no Xcode project: the [Makefile](Makefile) compiles a universal binary, builds the icon from [icon/make-icon.swift](icon/make-icon.swift) and signs the app.
+Everything is in [TRMNL.swift](TRMNL.swift). There is no Xcode project: the [Makefile](Makefile) compiles a universal binary, builds the icon from [icon/AppIcon.svg](icon/AppIcon.svg) and signs the app.
 
 ### Signing
 

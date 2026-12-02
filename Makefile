@@ -33,8 +33,9 @@ install: build
 	cp -R "$(APP)" /Applications/
 
 # Redrawn only when the drawing script changes.
-icon/AppIcon-1024.png: icon/make-icon.swift
-	mkdir -p build && swiftc -O icon/make-icon.swift -o build/make-icon && build/make-icon $@
+# Needs rsvg-convert (brew install librsvg); the PNG is committed, so a plain build does not.
+icon/AppIcon-1024.png: icon/AppIcon.svg
+	rsvg-convert -w 1024 -h 1024 $< -o $@
 
 # Mac App Store package. Needs TEAM_ID, APPSTORE_IDENTITY, INSTALLER_IDENTITY and PROFILE in local.mk.
 appstore: build
