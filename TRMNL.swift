@@ -97,6 +97,8 @@ struct ContentView: View {
     // 100% = one point per two image pixels: pixel-exact on Retina, as are 50% and 200%.
     @AppStorage("imageScale") private var scale = 1.0
     @AppStorage("menuBarIcon") private var icon = "photo.artframe"
+    @AppStorage("invertInDarkMode") private var invertInDarkMode = true
+    @Environment(\.colorScheme) private var colorScheme
 
     private var imageSize: CGSize {
         let rep = model.image?.representations.first
@@ -136,6 +138,8 @@ struct ContentView: View {
                     }
                 }
             }
+            // The screen is 1-bit black and white, so inverting it is an exact dark version.
+            Toggle("Invert the image in Dark Mode", isOn: $invertInDarkMode)
             VStack(alignment: .leading, spacing: 6) {
                 Text("Menu bar icon").font(.subheadline)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 8), spacing: 4) {
@@ -197,8 +201,13 @@ struct ContentView: View {
     private var screen: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let image = model.image {
-                Image(nsImage: image)
-                    .resizable()
+                Group {
+                    if invertInDarkMode && colorScheme == .dark {
+                        Image(nsImage: image).resizable().colorInvert()
+                    } else {
+                        Image(nsImage: image).resizable()
+                    }
+                }
                     .frame(width: imageSize.width, height: imageSize.height)
                     .clipShape(RoundedRectangle(cornerRadius: 6))
                     .accessibilityLabel("Current TRMNL screen")
