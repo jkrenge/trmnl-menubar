@@ -49,4 +49,32 @@ appstore: build
 	productbuild --component "$(APP)" /Applications --sign "$(INSTALLER_IDENTITY)" build/MenuBarViewerForTRMNL.pkg
 	@echo "Upload build/MenuBarViewerForTRMNL.pkg with the Transporter app."
 
-.PHONY: build test run install appstore
+# Developer ID release for GitHub and Homebrew. Needs TEAM_ID in local.mk and your Apple ID in Xcode → Settings → Accounts:
+# Xcode signs with Developer ID and notarizes, so no certificate or notarytool login is set up by hand.
+VERSION = $(shell plutil -extract CFBundleShortVersionString raw Info.plist)
+ZIP = build/MenuBarViewerForTRMNL-$(VERSION).zip
+release: build
+	@test -n "$(TEAM_ID)" || { echo "Set TEAM_ID in local.mk (see README)"; exit 1; }
+	mkdir -p build/TRMNL.xcarchive/Products/Applications
+	cp -R "$(APP)" build/TRMNL.xcarchive/Products/Applications/
+	plutil -create xml1 build/TRMNL.xcarchive/Info.plist
+	plutil -insert ArchiveVersion -integer 2 build/TRMNL.xcarchive/Info.plist
+	plutil -insert Name -string TRMNL build/TRMNL.xcarchive/Info.plist
+	plutil -insert ApplicationProperties -json '{"ApplicationPath":"Applications/$(APP)","CFBundleIdentifier":"$(BUNDLE_ID)","CFBundleShortVersionString":"$(VERSION)","Team":"$(TEAM_ID)"}' build/TRMNL.xcarchive/Info.plist
+	plutil -create xml1 build/developer-id.plist
+	plutil -insert method -string developer-id build/developer-id.plist
+	plutil -insert destination -string upload build/developer-id.plist
+	plutil -insert teamID -string "$(TEAM_ID)" build/developer-id.plist
+	xcodebuild -exportArchive -archivePath build/TRMNL.xcarchive -exportOptionsPlist build/developer-id.plist \
+		-exportPath build/export -allowProvisioningUpdates
+	@echo "Waiting for Apple to notarize (usually a few minutes)..."
+	for i in $$(seq 60); do \
+		xcodebuild -exportNotarizedApp -archivePath build/TRMNL.xcarchive -exportPath build/notarized >/dev/null 2>&1 && break; \
+		sleep 20; \
+	done
+	spctl --assess --type execute "build/notarized/$(APP)"
+	ditto -c -k --keepParent "build/notarized/$(APP)" $(ZIP)
+	gh release create v$(VERSION) $(ZIP) --title "$(VERSION)" --generate-notes
+	@echo "Update the cask in jkrenge/homebrew-tap: version \"$(VERSION)\", sha256 \"$$(shasum -a 256 $(ZIP) | cut -d' ' -f1)\""
+
+.PHONY: build test run install appstore release

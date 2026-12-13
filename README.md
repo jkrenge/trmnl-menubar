@@ -20,7 +20,19 @@ This is an unofficial, community-made app. It is not affiliated with or endorsed
 
 ## Install
 
-You need macOS 14 or later and Xcode (for `swiftc` and `actool`).
+You need macOS 14 or later. With [Homebrew](https://brew.sh):
+
+```bash
+brew install --cask jkrenge/tap/menu-bar-viewer-for-trmnl
+```
+
+Or download the zip from [Releases](https://github.com/jkrenge/trmnl-menubar/releases/latest) and move the app to `/Applications`.
+
+Click the icon in the menu bar and paste your device API key. You find it in TRMNL under [Devices](https://trmnl.com/devices) → your device → API Key.
+
+### Build from source
+
+You need Xcode (for `swiftc` and `actool`).
 
 ```bash
 git clone https://github.com/jkrenge/trmnl-menubar.git
@@ -34,8 +46,6 @@ cd trmnl-menubar && make install
 open "/Applications/Menu Bar Viewer for TRMNL.app"
 ```
 
-Click the icon in the menu bar and paste your device API key. You find it in TRMNL under [Devices](https://trmnl.com/devices) → your device → API Key.
-
 ## Develop
 
 | Command | What it does |
@@ -44,6 +54,7 @@ Click the icon in the menu bar and paste your device API key. You find it in TRM
 | `make test` | Build and run the self-test |
 | `make install` | Build and copy to `/Applications` |
 | `make appstore` | Build a signed Mac App Store package |
+| `make release` | Notarize a Developer ID build and publish it as a GitHub release |
 
 Everything is in [TRMNL.swift](TRMNL.swift). There is no Xcode project: the [Makefile](Makefile) compiles a universal binary, builds the icon from [icon/AppIcon.svg](icon/AppIcon.svg) and signs the app.
 
@@ -71,6 +82,10 @@ PROFILE = /path/to/Mac_App_Store.provisionprofile
 ```
 
 Create both certificates in Xcode under Settings → Accounts → Manage Certificates, register the bundle ID and download a Mac App Store provisioning profile at [developer.apple.com](https://developer.apple.com/account/resources), then upload `build/MenuBarViewerForTRMNL.pkg` with the Transporter app. If you publish your own build, change `BUNDLE_ID` in the Makefile and `CFBundleIdentifier` in [Info.plist](Info.plist) first.
+
+### Releases
+
+`make release` needs `TEAM_ID` in `local.mk` and your Apple ID signed in under Xcode → Settings → Accounts, plus the [GitHub CLI](https://cli.github.com). Raise `CFBundleShortVersionString` in [Info.plist](Info.plist) first. Xcode signs the app with Developer ID and has Apple notarize it; the target then uploads the zip as release `v<version>` and prints the `version` and `sha256` for the cask in [jkrenge/homebrew-tap](https://github.com/jkrenge/homebrew-tap).
 
 ## Privacy
 
