@@ -3,7 +3,7 @@
 A small macOS menu bar app that shows the screen your [TRMNL](https://trmnl.com) e-ink device is currently displaying. Click the icon and the current screen unfolds below it.
 
 <p align="center">
-  <img src="docs/screen.png" alt="The popover showing a TRMNL dashboard with usage bars, weather and a countdown" width="640">
+  <img src="docs/screen.png" alt="The popover showing a TRMNL screen with the weather, today's agenda and a step goal" width="640">
 </p>
 
 - Shows exactly what your device shows, read from `GET /api/current_screen`, so it never advances your playlist.
